@@ -1,0 +1,233 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+using namespace std;
+
+/* ========= DATA STRUCTURES ========= */
+
+struct Learner {
+    int regNo;
+    string fullName;
+};
+
+struct LibraryBook {
+    int bookCode;
+    string bookName;
+    bool isIssued;
+};
+
+struct Result {
+    int regNo;
+    float score;
+    char letter;
+};
+
+struct Presence {
+    int regNo;
+    int daysPresent;
+};
+
+/* ========= GLOBAL LISTS ========= */
+
+vector<Learner> learnerList;
+vector<LibraryBook> libraryStock;
+vector<Result> resultList;
+vector<Presence> presenceRecord;
+
+/* ========= FUNCTION PROTOTYPES ========= */
+
+void showStudentSection();
+void showLibrarySection();
+void showResultSection();
+void showAttendanceSection();
+
+void insertStudent();
+void showAllStudents();
+
+void insertBook();
+void lendBook();
+void showAllBooks();
+
+char getGrade(float score);
+void insertResult();
+
+void insertAttendance();
+
+void writeToFile();
+void readFromFile();
+
+/* ========= MAIN FUNCTION ========= */
+
+int main() {
+    int option;
+    readFromFile();
+
+    do {
+        cout << "\n===== SYSTEM DASHBOARD =====";
+        cout << "\n1. Student Section";
+        cout << "\n2. Library Section";
+        cout << "\n3. Result Section";
+        cout << "\n4. Attendance Section";
+        cout << "\n5. Exit Program";
+        cout << "\nSelect option: ";
+        cin >> option;
+
+        switch(option) {
+            case 1: showStudentSection(); break;
+            case 2: showLibrarySection(); break;
+            case 3: showResultSection(); break;
+            case 4: showAttendanceSection(); break;
+            case 5: writeToFile(); cout << "Program Closed Successfully\n"; break;
+            default: cout << "Invalid Selection\n";
+        }
+    } while(option != 5);
+
+    return 0;
+}
+
+/* ========= STUDENT SECTION ========= */
+
+void showStudentSection() {
+    int select;
+    cout << "\n--- Student Section ---";
+    cout << "\n1. Register Student";
+    cout << "\n2. View Students";
+    cout << "\nChoose: ";
+    cin >> select;
+
+    if(select == 1)
+        insertStudent();
+    else if(select == 2)
+        showAllStudents();
+}
+
+void insertStudent() {
+    Learner l;
+    cout << "Enter Registration No: ";
+    cin >> l.regNo;
+    cout << "Enter Student Name: ";
+    cin >> l.fullName;
+    learnerList.push_back(l);
+}
+
+void showAllStudents() {
+    cout << "\nRegistered Students:\n";
+    for(auto &l : learnerList) {
+        cout << l.regNo << " " << l.fullName << endl;
+    }
+}
+
+/* ========= LIBRARY SECTION ========= */
+
+void showLibrarySection() {
+    int select;
+    cout << "\n--- Library Section ---";
+    cout << "\n1. Add New Book";
+    cout << "\n2. Issue Book";
+    cout << "\n3. Show Books";
+    cout << "\nChoose: ";
+    cin >> select;
+
+    if(select == 1)
+        insertBook();
+    else if(select == 2)
+        lendBook();
+    else if(select == 3)
+        showAllBooks();
+}
+
+void insertBook() {
+    LibraryBook lb;
+    cout << "Enter Book Code: ";
+    cin >> lb.bookCode;
+    cout << "Enter Book Name: ";
+    cin >> lb.bookName;
+    lb.isIssued = false;
+    libraryStock.push_back(lb);
+}
+
+void lendBook() {
+    int code;
+    cout << "Enter Book Code: ";
+    cin >> code;
+
+    for(auto &b : libraryStock) {
+        if(b.bookCode == code && !b.isIssued) {
+            b.isIssued = true;
+            cout << "Book Issued Successfully\n";
+            return;
+        }
+    }
+    cout << "Requested Book Not Available\n";
+}
+
+void showAllBooks() {
+    cout << "\nLibrary Books:\n";
+    for(auto &b : libraryStock) {
+        cout << b.bookCode << " "
+             << b.bookName << " "
+             << (b.isIssued ? "Issued" : "Available") << endl;
+    }
+}
+
+/* ========= RESULT SECTION ========= */
+
+void showResultSection() {
+    insertResult();
+}
+
+void insertResult() {
+    Result r;
+    cout << "Enter Registration No: ";
+    cin >> r.regNo;
+    cout << "Enter Obtained Marks: ";
+    cin >> r.score;
+    r.letter = getGrade(r.score);
+    resultList.push_back(r);
+    cout << "Assigned Grade: " << r.letter << endl;
+}
+
+char getGrade(float score) {
+    if(score >= 80) return 'A';
+    else if(score >= 60) return 'B';
+    else if(score >= 40) return 'C';
+    else return 'F';
+}
+
+/* ========= ATTENDANCE SECTION ========= */
+
+void showAttendanceSection() {
+    insertAttendance();
+}
+
+void insertAttendance() {
+    Presence p;
+    cout << "Enter Registration No: ";
+    cin >> p.regNo;
+    cout << "Enter Days Present: ";
+    cin >> p.daysPresent;
+    presenceRecord.push_back(p);
+    cout << "Attendance Saved Successfully\n";
+}
+
+/* ========= FILE OPERATIONS ========= */
+
+void writeToFile() {
+    ofstream outFile("students.txt");
+    for(auto &l : learnerList) {
+        outFile << l.regNo << " " << l.fullName << endl;
+    }
+    outFile.close();
+}
+
+void readFromFile() {
+    ifstream inFile("students.txt");
+    Learner l;
+    while(inFile >> l.regNo >> l.fullName) {
+        learnerList.push_back(l);
+    }
+    inFile.close();
+}
+
+
+
